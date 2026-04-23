@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Un fetch</title>
+        <style>
+			*{
+				margin:0;
+				padding:0;
+			}
+			:root{
+				--fondo: pink;
+				--figura: red;
+				--destaque: black;
+				--tipo: Helvetica, Arial, sans-serif;
+			}
+            body {
+                font-family: Helvetica, Arial, sans-serif;
+                background-color: #b8d8e8;
+                background-image: repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 28px,
+                    rgba(255,255,255,0.35) 28px,
+                    rgba(255,255,255,0.35) 29px
+                );
+                min-height: 100vh;
+            }
+			
+            #escondido {
+                display: none;
+            }
+
+			div.contenedor{
+				width: 100%;
+				max-width: 600px;
+				margin: 2% auto;
+				background: white;
+				box-shadow: 0 4px 18px rgba(0,0,0,0.18), 0 1px 4px rgba(0,0,0,0.10);
+				border-radius: 5px;
+				padding: 1rem;
+				box-sizing: border-box;
+			}
+
+			h1 {
+				margin-bottom: 1rem;
+			}
+
+			ul, ol{
+				list-style-position: inside;
+			}
+
+			ul li, ol li {
+				margin-bottom: 0.2rem;
+			}
+			
+			ul li a, ol li a {
+				text-decoration: none;
+				color: var(--destaque);
+				margin-right: 4px;
+			}
+
+			.iconos {
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				vertical-align: middle;
+			}
+
+			.icono {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 18px;
+				height: 18px;
+				border-radius: 50%;
+				vertical-align: middle;
+				font-size: 11px;
+				font-weight: bold;
+				line-height: 1;
+			}
+			.icono-bien {
+				background-color: #2ecc71;
+				color: white;
+			}
+			.icono-mal {
+				background-color: #e74c3c;
+				color: white;
+				opacity: 0.75;
+			}
+        </style>
+    </head>
+<body>
+
+<div class="contenedor">
+    <h1>Hola mundo</h1>
+    <ul id="estudiantes"></ul>
+</div>
+		
+    <script>
+        fetch("https://raw.githubusercontent.com/profesorfaco/opr/refs/heads/main/clase-07/registros.json")
+            .then((respuesta) => {
+                if (!respuesta.ok) {
+                    throw new Error("Error HTTP: " + respuesta.status);
+                }
+                return respuesta.json();
+            })
+            .then((datos) => {
+                var trabajo = datos;
+
+                // Corrección manual: datos incorrectos en el JSON del profe
+                trabajo.forEach((x) => {
+                    if (x.nombre === "Valentina Luz Sarrat Tornero") {
+                        x.dos = ["https://valentinasarrat.github.io/opr02/", true];
+                        x.tres = ["https://valentinasarrat.github.io/opr03/", true];
+                        x.cuatro = ["https://valentinasarrat.github.io/opr04/", true];
+                    }
+                });
+
+                const donde = document.getElementById("estudiantes");
+                trabajo.forEach((x) => {
+                    var tareas = [x.uno, x.dos, x.tres, x.cuatro];
+                    donde.innerHTML += `<li><a href="${x.cuenta}">${x.nombre}</a><span class="iconos">${pelotitas(tareas)}</span></li>`;
+                });
+
+                function pelotitas(tareas) {
+                    var armado = "";
+                    tareas.forEach((e) => {
+                        if (e && e != "" && e[1]) {
+                            armado += `<a href="${e[0]}" target="_blank"><span class="icono icono-bien">✓</span></a>`;
+                        } else if (e && e != "" && !e[1]) {
+                            armado += `<a href="${e[0]}" target="_blank"><span class="icono icono-mal">✕</span></a>`;
+                        } else {
+                            armado += `<span class="icono icono-mal">✕</span>`;
+                        }
+                    });
+                    return armado;
+                }
+            })
+            .catch((error) => {
+                console.error("Algo salió mal:", error);
+            });
+    </script>
+</body>
+</html>
